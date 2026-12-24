@@ -1,7 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { readFile } from "node:fs/promises";
-import { basename } from "node:path";
 import { z } from "zod";
+import { loadImage } from "../lib/images.js";
 import { isDryRun, type MetaClient } from "../meta/client.js";
 import { accountIdArg, resolveAccount, safe } from "./common.js";
 
@@ -165,7 +164,7 @@ export function registerBuildTools(server: McpServer, client: MetaClient) {
     "upload_image",
     {
       title: "Upload image",
-      description: "Uploads an image from a local file path or a public URL to the ad account's image library. Returns the image_hash for create_ad.",
+      description: "Uploads an image from a local image file or a public https URL to the ad account's image library. Returns the image_hash for create_ad.",
       inputSchema: {
         account_id: accountIdArg,
         file_path: z.string().optional(),
@@ -175,19 +174,7 @@ export function registerBuildTools(server: McpServer, client: MetaClient) {
     },
     safe(async (a) => {
       const acct = resolveAccount(client, a.account_id);
-      let bytes: Buffer;
-      let name: string;
-      if (a.file_path) {
-        bytes = await readFile(a.file_path);
-        name = basename(a.file_path);
-      } else if (a.image_url) {
-        const res = await fetch(a.image_url);
-        if (!res.ok) throw new Error(`Couldn't download ${a.image_url} (${res.status}).`);
-        bytes = Buffer.from(await res.arrayBuffer());
-        name = basename(new URL(a.image_url).pathname) || "image";
-      } else {
-        throw new Error("Give file_path or image_url.");
-      }
+      const { bytes, name } = await loadImage(a);
       const res: any = await client.post(`${acct}/adimages`, { bytes: bytes.toString("base64"), name });
       if (isDryRun(res)) return { ...res, params: { name, bytes: `<${bytes.length} bytes>` } };
       const img: any = Object.values(res.images ?? {})[0];

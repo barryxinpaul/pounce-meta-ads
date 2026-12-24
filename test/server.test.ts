@@ -61,6 +61,7 @@ describe("MCP server", () => {
         "bulk_create_ads", "bulk_update_links", "create_ad", "create_adset", "create_campaign", "creative_report", "duplicate",
         "get_insights", "list_ad_accounts", "list_objects", "pause", "preflight_check", "rank_ads", "recommend_actions",
         "rename", "research_reddit", "search_targeting", "upload_image", "upload_video",
+        "get_untagged_creatives", "save_creative_tags", "tag_report",
       ].sort(),
     );
     expect(tools.find((t) => t.name === "rank_ads")?.annotations?.readOnlyHint).toBe(true);

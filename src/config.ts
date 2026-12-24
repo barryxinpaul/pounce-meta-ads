@@ -9,6 +9,8 @@ export interface Config {
   /** Ad accounts the server may touch, e.g. ["act_123"]. Empty means any account the token can see. */
   allowedAccounts: string[];
   auditLogPath: string;
+  /** Where creative tags are cached, keyed by image hash. */
+  tagCachePath?: string;
   defaultAccountId?: string;
 }
 
@@ -33,6 +35,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     dryRun,
     allowedAccounts,
     auditLogPath: env.POUNCE_AUDIT_LOG ?? join(homedir(), ".pounce", "audit.jsonl"),
+    tagCachePath: env.POUNCE_TAG_CACHE ?? join(homedir(), ".pounce", "creative-tags.json"),
     defaultAccountId: env.POUNCE_DEFAULT_ACCOUNT ? normalizeAccountId(env.POUNCE_DEFAULT_ACCOUNT) : undefined,
   };
 }

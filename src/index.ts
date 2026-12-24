@@ -6,7 +6,7 @@ import { createServer } from "./server.js";
 
 async function main() {
   const config = loadConfig();
-  const server = createServer(new MetaClient(config));
+  const server = createServer(new MetaClient(config), config.tagCachePath);
   await server.connect(new StdioServerTransport());
   // stdout carries the MCP protocol, so status goes to stderr.
   console.error(`pounce-mcp running (Graph API ${config.apiVersion}${config.dryRun ? ", dry run" : ""})`);

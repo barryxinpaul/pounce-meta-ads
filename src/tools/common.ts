@@ -1,7 +1,7 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { normalizeAccountId } from "../config.js";
-import { GuardError } from "../meta/guard.js";
+import { checkAccount, GuardError, parsePath } from "../meta/guard.js";
 import { MetaApiError, type MetaClient } from "../meta/client.js";
 
 export function ok(data: unknown): CallToolResult {
@@ -61,10 +61,16 @@ export function timeParams(args: { date_preset?: string; since?: string; until?:
 /** Fetch up to 50 objects per call with the ?ids= batch read. */
 export async function getByIds(client: MetaClient, ids: string[], fields: string): Promise<any[]> {
   const out: any[] = [];
+  const withOwner = /(^|,)account_id(,|$)/.test(fields) ? fields : `${fields},account_id`;
   for (let i = 0; i < ids.length; i += 50) {
     const chunk = ids.slice(i, i + 50);
-    const res = await client.get<Record<string, any>>("", { ids: chunk.join(","), fields });
-    out.push(...chunk.map((id) => res[id]).filter(Boolean));
+    for (const id of chunk) if (parsePath(id).length !== 1) throw new GuardError(`"${id}" isn't an object ID.`);
+    const res = await client.get<Record<string, any>>("", { ids: chunk.join(","), fields: withOwner });
+    for (const id of chunk) {
+      if (!res[id]) continue;
+      if (client.allowedAccounts.length > 0) checkAccount(`act_${String(res[id].account_id).replace(/^act_/, "")}`, client.allowedAccounts);
+      out.push(res[id]);
+    }
   }
   return out;
 }

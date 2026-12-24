@@ -1,6 +1,6 @@
 {
   "name": "pounce-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "An open-source MCP server that runs Meta ads from Claude, ChatGPT or Codex. Everything it builds lands paused.",
   "type": "module",
   "bin": {
